@@ -7,7 +7,7 @@ namespace: io.cloudslang.energy_project.date_time
 flow:
   name: schedule_flow_run
   inputs:
-    - hr: '13'
+    - hr: '06'
     - start_flow: io.cloudslang.energy_project.home_assistant.switch_on
     - stop_flow: io.cloudslang.energy_project.home_assistant.switch_off
   workflow:
@@ -31,7 +31,7 @@ flow:
           - day: '${cs_extract_number(output,1)}'
           - output
         navigate:
-          - SUCCESS: parse_date
+          - SUCCESS: convert_date_format
           - FAILURE: on_failure
     - convert_date_format:
         do:
@@ -143,16 +143,6 @@ flow:
         navigate:
           - SUCCESS: schedule_power_off_flow
           - FAILURE: on_failure
-    - parse_date:
-        do:
-          io.cloudslang.base.datetime.parse_date:
-            - date: '${output}'
-            - out_format: YYYY-MM-dd
-        publish:
-          - month: '${cs_extract_number(output,2)}'
-        navigate:
-          - SUCCESS: convert_date_format
-          - FAILURE: on_failure
   outputs:
     - epoch: '${epoch}'
   results:
@@ -183,9 +173,6 @@ extensions:
       get_oo_csrf_token:
         x: 520
         'y': 240
-      parse_date:
-        x: 360
-        'y': 40
       convert_date_format:
         x: 520
         'y': 40
