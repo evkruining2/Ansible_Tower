@@ -9,7 +9,9 @@ flow:
         required: true
         sensitive: true
     - uuid:
-        default: test
+        default: random_users.get_current_weather
+    - inputname1: city
+    - inputvalue1
     - oo_url:
         default: 'https://oo.eu3-smax.saas.microfocus.com/oo/rest/v1/344974513/executions'
     - tenantid:
@@ -17,59 +19,47 @@ flow:
     - smax_authorisation_url:
         default: 'https://eu3-smax.saas.microfocus.com/idm-service/v3.0/tokens'
   workflow:
+    - http_client_post_2:
+        do:
+          io.cloudslang.base.http.http_client_post:
+            - url: '${smax_authorisation_url}'
+            - body: "${'{'+\\\n'  \"passwordCredentials\": {'+\\\n'    \"username\": \"' +username+ '\",'+\\\n'    \"password\": \"' +password+ '\"'+\\\n'  },'+\\\n'  \"tenantName\": \"' +tenantid+ '\"'+\\\n'}'}"
+            - content_type: application/json
+        publish:
+          - sso_token: '${cs_json_query(return_result,"$.token.id")}'
+          - token: "${sso_token.removeprefix('[\"').removesuffix('\"]')}"
+        navigate:
+          - SUCCESS: http_client_post_1
+          - FAILURE: on_failure
     - http_client_post_1:
         do:
-          io.cloudslang.base.http.v2_0.http_client_post:
-            - url: '${smax_authorisation_url}'
-            - auth_type: basic
-            - trust_all_roots: 'true'
-            - headers: 'Content-Type: application/json'
-            - content_type: application/json
-            - body: "${'{' + '\"passwordCredentials\":{' + '\"username\":\"' + username + '\",' + '\"password\":\"' + password + '\"' + '},' + '\"tenantName\":\"' + tenantid + '\"' + '}'}"
-            - hostname_verifier: 'false'
-        publish:
-          - sso_token: '${__import__("json").loads(return_result)["token"]}'
-        navigate:
-          - FAILURE: on_failure
-          - SUCCESS: http_client_post
-    - http_client_post:
-        do:
-          io.cloudslang.base.http.v2_0.http_client_post:
+          io.cloudslang.base.http.http_client_post:
             - url: '${oo_url}'
-            - username: '${username}'
-            - password:
-                value: '${password}'
-                sensitive: true
-            - headers: "${'X-auth-token: ' + sso_token}"
+            - headers: "${'X-auth-token:'+token}"
+            - body: "${'{'+\\\n'  \"flowUuid\": \"' +uuid+ '\",'+\\\n'  \"runName\": \"Get_current_weather\",'+\\\n'  \"logLevel\": \"STANDARD\",'+\\\n'  \"inputPromptUseBlank\": false,'+\\\n'  \"inputs\": {'+\\\n'    \"' +inputname1+ '\": \"' +inputvalue1+ '\"'+\\\n'  },'+\\\n'  \"triggerType\": \"MANUAL\"'+\\\n'}'}"
             - content_type: application/json
-            - body: |
-                {
-                  "flowUuid": "random_users.get_current_weather",
-                  "runName": "Get_current_weather",
-                  "logLevel": "STANDARD",
-                  "inputPromptUseBlank": false,
-                  "inputs": {
-                    "city": "asadasas"
-                  },
-                  "triggerType": "MANUAL"
-                }
+        publish:
+          - runid: '${return_result}'
         navigate:
-          - FAILURE: on_failure
           - SUCCESS: SUCCESS
+          - FAILURE: on_failure
+  outputs:
+    - run_id: '${run_id}'
+    - runid: '${runid}'
   results:
     - SUCCESS
     - FAILURE
 extensions:
   graph:
     steps:
+      http_client_post_2:
+        x: 120
+        'y': 160
       http_client_post_1:
-        x: 100
-        'y': 150
-      http_client_post:
         x: 400
-        'y': 150
+        'y': 160
         navigate:
-          bd2c4b8b-1955-667b-1a46-617849f31836:
+          93650162-935d-bbed-14fb-7186e9edba2c:
             targetId: 2d3a7b33-5a23-834b-9629-944a03e29763
             port: SUCCESS
     results:
