@@ -1,16 +1,25 @@
 namespace: random_users
+
 flow:
   name: get_request_details
+
   inputs:
-    - saw_url: 'https://eu3-smax.saas.microfocus.com'
-    - tenant_id: '344974513'
-    - username: ekruining@opentext.com
+    - saw_url:
+        default: 'https://eu3-smax.saas.microfocus.com'
+    - tenant_id:
+        default: '344974513'
+    - username:
+        default: 'ekruining@opentext.com'
     - password:
-        default: ********
+        required: true
         sensitive: true
-    - entity_id: '382457'
-    - fields: UserOptions
+    - entity_id:
+        default: '382457'
+    - fields:
+        default: 'UserOptions'
+
   workflow:
+
     - get_sso_token:
         do:
           io.cloudslang.opentext.service_management_automation_x.commons.get_sso_token:
@@ -20,11 +29,14 @@ flow:
             - password:
                 value: '${password}'
                 sensitive: true
+
         publish:
           - sso_token
+
         navigate:
           - FAILURE: on_failure
           - SUCCESS: get_request
+
     - get_request:
         do:
           io.cloudslang.opentext.service_management_automation_x.requests.get_request:
@@ -33,28 +45,36 @@ flow:
             - tenant_id: '${tenant_id}'
             - entity_id: '${entity_id}'
             - fields: '${fields}'
+
         publish:
           - entity_json: '${return_result}'
+
         navigate:
           - FAILURE: on_failure
           - SUCCESS: get_values_from_smax
           - NO_RESULTS: get_values_from_smax
+
     - get_values_from_smax:
         do:
           smax_ssx.get_values_from_smax:
             - raw_json: '${entity_json}'
+
         publish:
           - result_json
           - all_values
+
         navigate:
           - SUCCESS: SUCCESS
+
   outputs:
     - result_json: '${result_json}'
     - all_values: '${all_values}'
     - sso_token: '${sso_token}'
+
   results:
     - FAILURE
     - SUCCESS
+
 extensions:
   graph:
     steps:
@@ -67,13 +87,12 @@ extensions:
       get_values_from_smax:
         x: 440
         'y': 120
-        navigate:
-          ee49e444-a77e-b935-4062-a25ebe368153:
-            targetId: 2ff61424-2ba6-e946-0c62-07c7767e3ec9
-            port: SUCCESS
+    navigate:
+      ee49e444-a77e-b935-4062-a25ebe368153:
+        targetId: 2ff61424-2ba6-e946-0c62-07c7767e3ec9
+        port: SUCCESS
     results:
       SUCCESS:
         2ff61424-2ba6-e946-0c62-07c7767e3ec9:
           x: 600
           'y': 120
-
