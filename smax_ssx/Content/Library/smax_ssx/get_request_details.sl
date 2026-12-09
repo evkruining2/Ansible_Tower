@@ -1,25 +1,21 @@
-namespace: random_users
-
+namespace: smax_ssx
 flow:
   name: get_request_details
-
   inputs:
     - saw_url:
         default: 'https://eu3-smax.saas.microfocus.com'
     - tenant_id:
         default: '344974513'
     - username:
-        default: 'ekruining@opentext.com'
+        default: ekruining@opentext.com
     - password:
         required: true
         sensitive: true
     - entity_id:
         default: '382457'
     - fields:
-        default: 'UserOptions'
-
+        default: UserOptions
   workflow:
-
     - get_sso_token:
         do:
           io.cloudslang.opentext.service_management_automation_x.commons.get_sso_token:
@@ -29,14 +25,11 @@ flow:
             - password:
                 value: '${password}'
                 sensitive: true
-
         publish:
           - sso_token
-
         navigate:
           - FAILURE: on_failure
           - SUCCESS: get_request
-
     - get_request:
         do:
           io.cloudslang.opentext.service_management_automation_x.requests.get_request:
@@ -45,36 +38,28 @@ flow:
             - tenant_id: '${tenant_id}'
             - entity_id: '${entity_id}'
             - fields: '${fields}'
-
         publish:
           - entity_json: '${return_result}'
-
         navigate:
           - FAILURE: on_failure
           - SUCCESS: get_values_from_smax
           - NO_RESULTS: get_values_from_smax
-
     - get_values_from_smax:
         do:
           smax_ssx.get_values_from_smax:
             - raw_json: '${entity_json}'
-
         publish:
           - result_json
           - all_values
-
         navigate:
           - SUCCESS: SUCCESS
-
   outputs:
     - result_json: '${result_json}'
     - all_values: '${all_values}'
     - sso_token: '${sso_token}'
-
   results:
     - FAILURE
     - SUCCESS
-
 extensions:
   graph:
     steps:
