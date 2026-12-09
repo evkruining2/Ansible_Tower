@@ -1,26 +1,72 @@
 namespace: smax_ssx
 flow:
   name: launch_oo_flow
+  inputs:
+    - username: ekruining@opentext.com
+    - password:
+        default: ********
+        sensitive: true
+    - uuid: test
+    - oo_url: test
+    - tenantid: '344974513'
+    - smax_authorisation_url: 'https://eu3-smax.saas.microfocus.com/idm-service/v3.0/tokens'
   workflow:
-    - Do_Nothing:
-        do_external:
-          ddd79f22-8b1e-4605-88d5-d912bb2da2b9: []
+    - http_client_post_1:
+        do:
+          io.cloudslang.base.http.v2_0.http_client_post:
+            - url: '${smax_authorisation_url}'
+            - auth_type: basic
+            - trust_all_roots: 'true'
+            - headers: 'Content-Type: application/json'
+            - content_type: application/json
+            - body: "${'{' +\\\n'\"passwordCredentials\":{' +\\\n'\"username\":\"' + username + '\",' +\\\n'\"password\":\"' + password + '\"' +\\\n'},' +\\\n'\"tenantName\":\"' + tenantid + '\"' +\\\n'}'}"
+            - hostname_verifier: 'false'
+        publish:
+          - return_result
         navigate:
-          - success: SUCCESS
+          - FAILURE: on_failure
+          - SUCCESS: http_client_post
+    - http_client_post:
+        do:
+          io.cloudslang.base.http.v2_0.http_client_post:
+            - url: 'https://oo.eu3-smax.saas.microfocus.com/oo/rest/v1/344974513/executions'
+            - username: '${username}'
+            - password:
+                value: '${password}'
+                sensitive: true
+            - headers: "${'\"X-auth-token: \"'+sso_token+'\"'}"
+            - body: |-
+                {
+                  "flowUuid": "random_users.get_current_weather",
+                  "runName": "Get_current_weather",
+                  "logLevel": "STANDARD",
+                  "inputPromptUseBlank": false,
+                  "inputs": {
+                    "city": "asadasas"
+                  },
+                  "triggerType": "MANUAL"
+                }
+        navigate:
+          - FAILURE: on_failure
+          - SUCCESS: SUCCESS
   results:
     - SUCCESS
+    - FAILURE
 extensions:
   graph:
     steps:
-      Do_Nothing:
+      http_client_post_1:
         x: 120
-        'y': 200
+        'y': 160
+      http_client_post:
+        x: 280
+        'y': 240
         navigate:
-          a14b8fa9-7680-4153-6b48-dc63072c8327:
-            targetId: 5dfefcde-1266-06d6-949c-460cca8c0ad5
-            port: success
+          aebed042-a5fa-3032-eea4-040c3f829444:
+            targetId: bcd71462-9dc6-715d-77de-25b6e291cebd
+            port: SUCCESS
     results:
       SUCCESS:
-        5dfefcde-1266-06d6-949c-460cca8c0ad5:
-          x: 440
+        bcd71462-9dc6-715d-77de-25b6e291cebd:
+          x: 480
           'y': 200
