@@ -1,15 +1,3 @@
-########################################################################################################################
-#!!
-#! @input saw_url: The Service Management Automation X URL to make the request to.
-#!                 Examples: scheme://{serverAddress}.
-#! @input tenant_id: The OpenText SMAX tenant Id.
-#! @input username: The user name used for authentication.
-#! @input password: The password used for authentication.
-#! @input entity_id: The OpenText SMAX entity Id.
-#! @input fields: The entity fields to get, separated by ",".
-#!                Examples: Id,Status,OwnedByPerson,OwnedByPerson.Name,OwnedByPerson.Email
-#!!#
-########################################################################################################################
 namespace: random_users
 flow:
   name: get_request_details
