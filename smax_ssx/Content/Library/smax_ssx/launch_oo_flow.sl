@@ -19,7 +19,7 @@ flow:
     - smax_authorisation_url:
         default: 'https://eu3-smax.saas.microfocus.com/idm-service/v3.0/tokens'
   workflow:
-    - http_client_post_2:
+    - request_token:
         do:
           io.cloudslang.base.http.http_client_post:
             - url: '${smax_authorisation_url}'
@@ -29,9 +29,9 @@ flow:
           - sso_token: '${cs_json_query(return_result,"$.token.id")}'
           - token: "${sso_token.removeprefix('[\"').removesuffix('\"]')}"
         navigate:
-          - SUCCESS: http_client_post_1
+          - SUCCESS: launch_oo_flow
           - FAILURE: on_failure
-    - http_client_post_1:
+    - launch_oo_flow:
         do:
           io.cloudslang.base.http.http_client_post:
             - url: '${oo_url}'
@@ -52,10 +52,10 @@ flow:
 extensions:
   graph:
     steps:
-      http_client_post_2:
+      request_token:
         x: 120
         'y': 160
-      http_client_post_1:
+      launch_oo_flow:
         x: 400
         'y': 160
         navigate:
