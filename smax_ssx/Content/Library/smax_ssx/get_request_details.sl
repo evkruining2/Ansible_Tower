@@ -9,6 +9,7 @@ flow:
     - username:
         default: ekruining@opentext.com
     - password:
+        default: 'Opsware123!'
         required: true
         sensitive: true
     - entity_id:
@@ -51,17 +52,35 @@ flow:
         publish:
           - result_json
           - all_values
+          - complexTypeDescriptor: '${str(cs_json_query(result_json,"$.DynamicComplexTypeRefName_c"))[2:-2]}'
+          - all_values_json: '${result_json}'
+        navigate:
+          - SUCCESS: get_display_names
+    - get_display_names:
+        do:
+          io.cloudslang.base.http.http_client_get:
+            - url: "${saw_url+'/rest/' +tenant_id+ '/rms/userOptions?filter=complexTypeDescriptor.name=\\'' +complexTypeDescriptor+ '\\''}"
+            - headers: "${'Authorization: Bearer ' +sso_token}"
+            - all_values_json: '${all_values_json}'
+        publish:
+          - result_json: '${return_result}'
+          - definitions_json: "${{item['name']: item['localized_label'] for item in __import__('json').loads(return_result)['results'][0]['complexTypeDescriptor']['property_descriptors']}}"
+          - mapping: "${__import__('json').dumps({label: __import__('json').loads(all_values_json)[key] for key, label in __import__('json').loads(definitions_json).items() if key in __import__('json').loads(all_values_json)})}"
         navigate:
           - SUCCESS: SUCCESS
+          - FAILURE: on_failure
   outputs:
-    - result_json: '${result_json}'
-    - all_values: '${all_values}'
     - sso_token: '${sso_token}'
+    - mapping: '${mapping}'
   results:
     - FAILURE
     - SUCCESS
 extensions:
   graph:
+    navigate:
+      ee49e444-a77e-b935-4062-a25ebe368153:
+        targetId: 2ff61424-2ba6-e946-0c62-07c7767e3ec9
+        port: SUCCESS
     steps:
       get_sso_token:
         x: 120
@@ -70,14 +89,17 @@ extensions:
         x: 280
         'y': 120
       get_values_from_smax:
-        x: 440
+        x: 480
         'y': 120
-    navigate:
-      ee49e444-a77e-b935-4062-a25ebe368153:
-        targetId: 2ff61424-2ba6-e946-0c62-07c7767e3ec9
-        port: SUCCESS
+      get_display_names:
+        x: 680
+        'y': 120
+        navigate:
+          304bfaec-6780-23cb-4e95-a7dbb71a8812:
+            targetId: 2ff61424-2ba6-e946-0c62-07c7767e3ec9
+            port: SUCCESS
     results:
       SUCCESS:
         2ff61424-2ba6-e946-0c62-07c7767e3ec9:
-          x: 600
-          'y': 120
+          x: 680
+          'y': 320
