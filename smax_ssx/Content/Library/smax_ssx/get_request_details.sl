@@ -4,16 +4,14 @@ flow:
   inputs:
     - saw_url:
         default: 'https://eu3-smax.saas.microfocus.com'
-    - tenant_id:
-        default: '344974513'
+    - tenant_id
     - username:
         default: ekruining@opentext.com
     - password:
         default: 'Opsware123!'
         required: true
         sensitive: true
-    - entity_id:
-        default: '382457'
+    - entity_id
     - fields:
         default: UserOptions
   workflow:
@@ -65,7 +63,7 @@ flow:
         publish:
           - result_json: '${return_result}'
           - definitions_json: "${{item['name']: item['localized_label'] for item in __import__('json').loads(return_result)['results'][0]['complexTypeDescriptor']['property_descriptors']}}"
-          - mapping: "${__import__('json').dumps({label: __import__('json').loads(all_values_json)[key] for key, label in __import__('json').loads(definitions_json).items() if key in __import__('json').loads(all_values_json)})}"
+          - mapping: "${__import__('json').dumps({label: (value[:-2] if isinstance(value, str) and value.endswith('_c') else value) for key, label in __import__('json').loads(definitions_json).items() if key in __import__('json').loads(all_values_json) for value in [__import__('json').loads(all_values_json)[key]]})}"
         navigate:
           - SUCCESS: SUCCESS
           - FAILURE: on_failure
