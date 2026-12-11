@@ -4,7 +4,7 @@ flow:
   inputs:
     - saw_url:
         default: 'https://eu3-smax.saas.microfocus.com'
-    - tenant_id
+    - tenant_id: '344974513'
     - username:
         default: ekruining@opentext.com
     - password:
@@ -53,7 +53,7 @@ flow:
           - complexTypeDescriptor: '${str(cs_json_query(result_json,"$.DynamicComplexTypeRefName_c"))[2:-2]}'
           - all_values_json: '${result_json}'
         navigate:
-          - SUCCESS: get_display_names
+          - SUCCESS: check_if_userOptions_is_empty
     - get_display_names:
         do:
           io.cloudslang.base.http.http_client_get:
@@ -67,6 +67,23 @@ flow:
         navigate:
           - SUCCESS: SUCCESS
           - FAILURE: on_failure
+    - check_if_userOptions_is_empty:
+        do:
+          io.cloudslang.base.strings.length:
+            - origin_string: '${all_values_json}'
+        publish:
+          - length
+        navigate:
+          - SUCCESS: compare_numbers
+    - compare_numbers:
+        do:
+          io.cloudslang.base.math.compare_numbers:
+            - value1: '${length}'
+            - value2: '2'
+        navigate:
+          - GREATER_THAN: get_display_names
+          - EQUALS: SUCCESS
+          - LESS_THAN: SUCCESS
   outputs:
     - sso_token: '${sso_token}'
     - mapping: '${mapping}'
@@ -81,23 +98,36 @@ extensions:
         port: SUCCESS
     steps:
       get_sso_token:
-        x: 120
-        'y': 120
+        x: 40
+        'y': 80
       get_request:
-        x: 280
-        'y': 120
+        x: 200
+        'y': 80
       get_values_from_smax:
-        x: 480
-        'y': 120
+        x: 400
+        'y': 80
       get_display_names:
-        x: 680
-        'y': 120
+        x: 600
+        'y': 280
         navigate:
           304bfaec-6780-23cb-4e95-a7dbb71a8812:
             targetId: 2ff61424-2ba6-e946-0c62-07c7767e3ec9
             port: SUCCESS
+      compare_numbers:
+        x: 800
+        'y': 80
+        navigate:
+          dc1f5f51-c0ba-bf76-9b32-a6d8eaf0db6b:
+            targetId: 2ff61424-2ba6-e946-0c62-07c7767e3ec9
+            port: LESS_THAN
+          621ca04c-ca67-6715-f2e0-b1c78244ed8c:
+            targetId: 2ff61424-2ba6-e946-0c62-07c7767e3ec9
+            port: EQUALS
+      check_if_userOptions_is_empty:
+        x: 600
+        'y': 80
     results:
       SUCCESS:
         2ff61424-2ba6-e946-0c62-07c7767e3ec9:
-          x: 680
+          x: 800
           'y': 320
