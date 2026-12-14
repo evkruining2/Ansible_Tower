@@ -2,8 +2,8 @@ namespace: smax_ssx
 flow:
   name: launch_flow_with_smax_inputs
   inputs:
-    - oo_url: 'https://oo.eu3-smax.saas.microfocus.com/oo/rest/v1/344974513/executions'
-    - tenant_id: '344974513'
+    - oo_url: "${get_sp('smax_ssx.oo_rest_url')}"
+    - tenant_id: "${get_sp('smax_ssx.tenant_id')}"
     - entity_id: '382970'
   workflow:
     - get_request_details:
@@ -34,7 +34,7 @@ flow:
     - launch_oo_flow:
         do:
           io.cloudslang.base.http.http_client_post:
-            - url: '${oo_url}'
+            - url: "${oo_url+'/'+tenant_id+'/executions'}"
             - headers: "${'X-auth-token:'+sso_token}"
             - body: '${flow_input_json}'
             - content_type: application/json
@@ -43,6 +43,8 @@ flow:
         navigate:
           - SUCCESS: SUCCESS
           - FAILURE: on_failure
+  outputs:
+    - runid: '${runid}'
   results:
     - SUCCESS
     - FAILURE
@@ -50,11 +52,11 @@ extensions:
   graph:
     steps:
       get_request_details:
-        x: 120
-        'y': 160
+        x: 80
+        'y': 40
       launch_oo_flow:
-        x: 360
-        'y': 160
+        x: 280
+        'y': 40
         navigate:
           a73d0771-9c51-97a2-6f8d-44e0d5e57534:
             targetId: d7f0d959-6673-7c6d-c1d4-ecf35841b3eb
@@ -62,5 +64,5 @@ extensions:
     results:
       SUCCESS:
         d7f0d959-6673-7c6d-c1d4-ecf35841b3eb:
-          x: 640
-          'y': 160
+          x: 480
+          'y': 40

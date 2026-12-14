@@ -2,19 +2,19 @@ namespace: smax_ssx
 flow:
   name: get_flow_inputs
   inputs:
-    - smax_authorisation_url: 'https://eu3-smax.saas.microfocus.com/idm-service/v3.0/tokens'
-    - tenantid: '344974513'
-    - username: ekruining@opentext.com
+    - smax_authorisation_url: "${get_sp('smax_ssx.smax_url')}"
+    - tenantid: "${get_sp('smax_ssx.tenant_id')}"
+    - username: "${get_sp('smax_ssx.username')}"
     - password:
-        default: 'Opsware123!'
+        default: "${get_sp('smax_ssx.password')}"
         sensitive: true
     - uuid
-    - oo_api_url: 'https://oo.eu3-smax.saas.microfocus.com/oo'
+    - oo_api_url: "${get_sp('smax_ssx.oo_rest_url')}"
   workflow:
     - request_token:
         do:
           io.cloudslang.base.http.http_client_post:
-            - url: '${smax_authorisation_url}'
+            - url: "${smax_authorisation_url+'/idm-service/v3.0/tokens'}"
             - body: "${'{'+\\\n'  \"passwordCredentials\": {'+\\\n'    \"username\": \"' +username+ '\",'+\\\n'    \"password\": \"' +password+ '\"'+\\\n'  },'+\\\n'  \"tenantName\": \"' +tenantid+ '\"'+\\\n'}'}"
             - content_type: application/json
         publish:
@@ -26,7 +26,7 @@ flow:
     - get_oo_flow_inputs:
         do:
           io.cloudslang.base.http.http_client_get:
-            - url: '${oo_api_url+"/rest/v1/" +tenantid+ "/flows/" +uuid+ "/inputs"}'
+            - url: '${oo_api_url+"/" +tenantid+ "/flows/" +uuid+ "/inputs"}'
             - headers: "${'X-auth-token:'+token}"
             - content_type: application/json
         publish:

@@ -3,9 +3,9 @@ flow:
   name: launch_oo_flow
   inputs:
     - username:
-        default: ekruining@opentext.com
+        default: "${get_sp('smax_ssx.username')}"
     - password:
-        default: 'Opsware123!'
+        default: "${get_sp('smax_ssx.password')}"
         required: true
         sensitive: true
     - uuid:
@@ -13,16 +13,16 @@ flow:
     - inputname1: city
     - inputvalue1
     - oo_url:
-        default: 'https://oo.eu3-smax.saas.microfocus.com/oo/rest/v1/344974513/executions'
+        default: "${get_sp('smax_ssx.oo_rest_url')}"
     - tenantid:
-        default: '344974513'
+        default: "${get_sp('smax_ssx.tenant_id')}"
     - smax_authorisation_url:
-        default: 'https://eu3-smax.saas.microfocus.com/idm-service/v3.0/tokens'
+        default: "${get_sp('smax_ssx.smax_url')}"
   workflow:
     - request_token:
         do:
           io.cloudslang.base.http.http_client_post:
-            - url: '${smax_authorisation_url}'
+            - url: "${smax_authorisation_url+'/idm-service/v3.0/tokens'}"
             - body: "${'{'+\\\n'  \"passwordCredentials\": {'+\\\n'    \"username\": \"' +username+ '\",'+\\\n'    \"password\": \"' +password+ '\"'+\\\n'  },'+\\\n'  \"tenantName\": \"' +tenantid+ '\"'+\\\n'}'}"
             - content_type: application/json
         publish:
@@ -34,7 +34,7 @@ flow:
     - launch_oo_flow:
         do:
           io.cloudslang.base.http.http_client_post:
-            - url: '${oo_url}'
+            - url: "${oo_url+'/'+tenantid+'/executions'}"
             - headers: "${'X-auth-token:'+token}"
             - body: "${'{'+\\\n'  \"flowUuid\": \"' +uuid+ '\",'+\\\n'  \"runName\": \"Get_current_weather\",'+\\\n'  \"logLevel\": \"STANDARD\",'+\\\n'  \"inputPromptUseBlank\": false,'+\\\n'  \"inputs\": {'+\\\n'    \"' +inputname1+ '\": \"' +inputvalue1+ '\"'+\\\n'  },'+\\\n'  \"triggerType\": \"MANUAL\"'+\\\n'}'}"
             - content_type: application/json

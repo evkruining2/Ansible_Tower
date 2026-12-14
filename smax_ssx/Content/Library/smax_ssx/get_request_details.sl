@@ -3,12 +3,12 @@ flow:
   name: get_request_details
   inputs:
     - saw_url:
-        default: 'https://eu3-smax.saas.microfocus.com'
-    - tenant_id: '344974513'
+        default: "${get_sp('smax_ssx.smax_url')}"
+    - tenant_id: "${get_sp('smax_ssx.tenant_id')}"
     - username:
-        default: ekruining@opentext.com
+        default: "${get_sp('smax_ssx.username')}"
     - password:
-        default: 'Opsware123!'
+        default: "${get_sp('smax_ssx.password')}"
         required: true
         sensitive: true
     - entity_id
@@ -113,6 +113,9 @@ extensions:
           304bfaec-6780-23cb-4e95-a7dbb71a8812:
             targetId: 2ff61424-2ba6-e946-0c62-07c7767e3ec9
             port: SUCCESS
+      check_if_userOptions_is_empty:
+        x: 600
+        'y': 80
       compare_numbers:
         x: 800
         'y': 80
@@ -123,9 +126,6 @@ extensions:
           621ca04c-ca67-6715-f2e0-b1c78244ed8c:
             targetId: 2ff61424-2ba6-e946-0c62-07c7767e3ec9
             port: EQUALS
-      check_if_userOptions_is_empty:
-        x: 600
-        'y': 80
     results:
       SUCCESS:
         2ff61424-2ba6-e946-0c62-07c7767e3ec9:
