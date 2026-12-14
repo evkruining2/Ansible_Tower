@@ -15,34 +15,18 @@ flow:
     - fields:
         default: UserOptions
   workflow:
-    - get_sso_token:
+    - request_token:
         do:
-          io.cloudslang.opentext.service_management_automation_x.commons.get_sso_token:
-            - saw_url: '${saw_url}'
-            - tenant_id: '${tenant_id}'
-            - username: '${username}'
-            - password:
-                value: '${password}'
-                sensitive: true
+          io.cloudslang.base.http.http_client_post:
+            - url: "${saw_url+'/idm-service/v3.0/tokens'}"
+            - body: "${'{'+\\\n'  \"passwordCredentials\": {'+\\\n'    \"username\": \"' +username+ '\",'+\\\n'    \"password\": \"' +password+ '\"'+\\\n'  },'+\\\n'  \"tenantName\": \"' +tenant_id+ '\"'+\\\n'}'}"
+            - content_type: application/json
         publish:
-          - sso_token
+          - sso_token: '${cs_json_query(return_result,"$.token.id")}'
+          - token: "${sso_token.removeprefix('[\"').removesuffix('\"]')}"
         navigate:
+          - SUCCESS: get_offering
           - FAILURE: on_failure
-          - SUCCESS: get_request
-    - get_request:
-        do:
-          io.cloudslang.opentext.service_management_automation_x.requests.get_request:
-            - saw_url: '${saw_url}'
-            - sso_token: '${sso_token}'
-            - tenant_id: '${tenant_id}'
-            - entity_id: '${entity_id}'
-            - fields: '${fields}'
-        publish:
-          - entity_json: '${return_result}'
-        navigate:
-          - FAILURE: on_failure
-          - SUCCESS: get_values_from_smax
-          - NO_RESULTS: get_values_from_smax
     - get_values_from_smax:
         do:
           smax_ssx.get_values_from_smax:
@@ -58,7 +42,7 @@ flow:
         do:
           io.cloudslang.base.http.http_client_get:
             - url: "${saw_url+'/rest/' +tenant_id+ '/rms/userOptions?filter=complexTypeDescriptor.name=\\'' +complexTypeDescriptor+ '\\''}"
-            - headers: "${'Authorization: Bearer ' +sso_token}"
+            - headers: "${'Authorization: Bearer ' +token}"
             - all_values_json: '${all_values_json}'
         publish:
           - result_json: '${return_result}'
@@ -84,8 +68,19 @@ flow:
           - GREATER_THAN: get_display_names
           - EQUALS: SUCCESS
           - LESS_THAN: SUCCESS
+    - get_offering:
+        do:
+          io.cloudslang.base.http.http_client_get:
+            - url: "${saw_url + '/rest/' + tenant_id + '/ems/Request?filter=Id%20eq%20' + entity_id + '&layout=Id,DisplayLabel,UserOptions'}"
+            - headers: "${'Authorization: Bearer ' +token}"
+        publish:
+          - user_option_type: "${__import__('json').loads(__import__('json').loads(return_result)['entities'][0]['properties']['UserOptions'])['complexTypeProperties'][0]['properties']['DynamicComplexTypeRefName_c']}"
+          - entity_json: '${return_result}'
+        navigate:
+          - SUCCESS: get_values_from_smax
+          - FAILURE: on_failure
   outputs:
-    - sso_token: '${sso_token}'
+    - sso_token: '${token}'
     - mapping: '${mapping}'
   results:
     - FAILURE
@@ -97,11 +92,8 @@ extensions:
         targetId: 2ff61424-2ba6-e946-0c62-07c7767e3ec9
         port: SUCCESS
     steps:
-      get_sso_token:
+      request_token:
         x: 40
-        'y': 80
-      get_request:
-        x: 200
         'y': 80
       get_values_from_smax:
         x: 400
@@ -126,6 +118,9 @@ extensions:
           621ca04c-ca67-6715-f2e0-b1c78244ed8c:
             targetId: 2ff61424-2ba6-e946-0c62-07c7767e3ec9
             port: EQUALS
+      get_offering:
+        x: 200
+        'y': 80
     results:
       SUCCESS:
         2ff61424-2ba6-e946-0c62-07c7767e3ec9:
