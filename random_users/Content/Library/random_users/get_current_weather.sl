@@ -14,7 +14,7 @@ flow:
           - lat: '${cs_json_query(return_result,"$..geometry.coordinates")}'
           - longitude: '${cs_extract_number(lat,1)}'
           - latitude: '${cs_extract_number(lat,2)}'
-          - cty: '${cs_json_query(return_result,"$.features..name")}'
+          - cty: '${str(cs_json_query(return_result,"$.features..name"))[2:-2]}'
         navigate:
           - SUCCESS: query_openmeteo_for_current_weather
           - FAILURE: on_failure
@@ -56,10 +56,10 @@ flow:
                   "99": "Thunderstorm with heavy hail"
                 }}
         publish:
-          - temperature: '${cs_json_query(return_result,"$.current_weather.temperature")}'
-          - windspeed: '${cs_json_query(return_result,"$.current_weather.windspeed")}'
-          - winddirection: '${cs_json_query(return_result,"$.current_weather.winddirection")}'
-          - weathercode: "${cs_replace(cs_replace(cs_json_query(return_result,\"$.current_weather.weathercode\"),'[','\"'),']','\"')}"
+          - temperature: '${str(cs_json_query(return_result,"$.current_weather.temperature"))[2:-2]}'
+          - windspeed: '${str(cs_json_query(return_result,"$.current_weather.windspeed"))[2:-2]}'
+          - winddirection: '${str(cs_json_query(return_result,"$.current_weather.winddirection"))[2:-2]}'
+          - weathercode: '${cs_json_query(return_result,"$.current_weather.weathercode")}'
           - wc: '${cs_json_query(wc_lookup,"$."+weathercode)}'
         navigate:
           - SUCCESS: convert_degrees_to_compass_label
@@ -67,7 +67,7 @@ flow:
     - convert_degrees_to_compass_label:
         do:
           random_users.get_compass_label:
-            - wind_direction: "${winddirection.strip('[').strip(']').strip('\"')}"
+            - wind_direction: '${winddirection}'
         publish:
           - label
         navigate:
@@ -75,38 +75,38 @@ flow:
     - convert_windspeed_from_kmh_to_bft:
         do:
           random_users.get_wind_speed:
-            - wind_speed: "${windspeed.strip('[').strip(']').strip('\"')}"
+            - wind_speed: '${windspeed}'
         publish:
           - force
           - description
         navigate:
           - SUCCESS: SUCCESS
   outputs:
-    - temperature: "${temperature.strip('[').strip(']').strip('\"')}"
+    - temperature: '${temperature}'
     - windspeed: '${description+" ("+force+" Bft)"}'
     - winddirection: '${label}'
-    - weathercode: "${wc.strip('[').strip(']').strip('\"')}"
+    - weathercode: '${wc}'
     - longitude: '${longitude}'
     - latitude: '${latitude}'
-    - cty: "${cty.strip('[').strip(']').strip('\"')}"
+    - cty: '${cty}'
   results:
     - SUCCESS
     - FAILURE
 extensions:
   graph:
     steps:
-      convert_degrees_to_compass_label:
-        x: 440
-        'y': 80
       get_lat_and_long_for_selected_city:
         x: 40
         'y': 80
       query_openmeteo_for_current_weather:
         x: 240
+        'y': 160
+      convert_degrees_to_compass_label:
+        x: 440
         'y': 80
       convert_windspeed_from_kmh_to_bft:
-        x: 600
-        'y': 80
+        x: 640
+        'y': 160
         navigate:
           a513770e-8c18-db87-d16b-ae8e31c75fbe:
             targetId: 81234978-f454-dea9-8696-e98b76db92ac
@@ -114,6 +114,5 @@ extensions:
     results:
       SUCCESS:
         81234978-f454-dea9-8696-e98b76db92ac:
-          x: 600
+          x: 640
           'y': 320
-
