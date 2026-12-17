@@ -35,6 +35,8 @@ flow:
           io.cloudslang.base.datetime.parse_date:
             - date: '${end_date}'
             - out_format: "yyyy-MM-dd'T'HH:mm:ss"
+            - out_locale_lang: nl
+            - out_locale_country: nl
         publish:
           - end_date: '${output}'
         navigate:

@@ -14,7 +14,7 @@ flow:
           - lat: '${cs_json_query(return_result,"$..geometry.coordinates")}'
           - longitude: '${cs_extract_number(lat,1)}'
           - latitude: '${cs_extract_number(lat,2)}'
-          - cty: '${str(cs_json_query(return_result,"$.features..name"))[2:-2]}'
+          - cty: '${cs_json_query(return_result,"$.features..name")}'
         navigate:
           - SUCCESS: query_openmeteo_for_current_weather
           - FAILURE: on_failure
@@ -56,10 +56,10 @@ flow:
                   "99": "Thunderstorm with heavy hail"
                 }}
         publish:
-          - temperature: '${str(cs_json_query(return_result,"$.current_weather.temperature"))[2:-2]}'
-          - windspeed: '${str(cs_json_query(return_result,"$.current_weather.windspeed"))[2:-2]}'
-          - winddirection: '${str(cs_json_query(return_result,"$.current_weather.winddirection"))[2:-2]}'
-          - weathercode: '${cs_json_query(return_result,"$.current_weather.weathercode")}'
+          - temperature: '${cs_json_query(return_result,"$.current_weather.temperature")}'
+          - windspeed: '${cs_json_query(return_result,"$.current_weather.windspeed")}'
+          - winddirection: '${cs_json_query(return_result,"$.current_weather.winddirection")}'
+          - weathercode: "${cs_replace(cs_replace(cs_json_query(return_result,\"$.current_weather.weathercode\"),'[','\"'),']','\"')}"
           - wc: '${cs_json_query(wc_lookup,"$."+weathercode)}'
         navigate:
           - SUCCESS: convert_degrees_to_compass_label
@@ -67,7 +67,7 @@ flow:
     - convert_degrees_to_compass_label:
         do:
           random_users.get_compass_label:
-            - wind_direction: '${winddirection}'
+            - wind_direction: "${winddirection.strip('[').strip(']').strip('\"')}"
         publish:
           - label
         navigate:
@@ -75,20 +75,20 @@ flow:
     - convert_windspeed_from_kmh_to_bft:
         do:
           random_users.get_wind_speed:
-            - wind_speed: '${windspeed}'
+            - wind_speed: "${windspeed.strip('[').strip(']').strip('\"')}"
         publish:
           - force
           - description
         navigate:
           - SUCCESS: SUCCESS
   outputs:
-    - temperature: '${temperature}'
+    - temperature: "${temperature.strip('[').strip(']').strip('\"')}"
     - windspeed: '${description+" ("+force+" Bft)"}'
     - winddirection: '${label}'
-    - weathercode: '${wc}'
+    - weathercode: "${wc.strip('[').strip(']').strip('\"')}"
     - longitude: '${longitude}'
     - latitude: '${latitude}'
-    - cty: '${cty}'
+    - cty: "${cty.strip('[').strip(']').strip('\"')}"
   results:
     - SUCCESS
     - FAILURE
