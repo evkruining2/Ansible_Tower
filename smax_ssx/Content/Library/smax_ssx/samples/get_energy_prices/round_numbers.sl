@@ -12,7 +12,7 @@ flow:
         publish:
           - result_string
         navigate:
-          - HAS_MORE: round_to_3_decimals
+          - HAS_MORE: round_to_3_decimals_1
           - NO_MORE: do_nothing
           - FAILURE: on_failure
     - add_element:
@@ -35,9 +35,9 @@ flow:
         navigate:
           - SUCCESS: SUCCESS
           - FAILURE: on_failure
-    - round_to_3_decimals:
+    - round_to_3_decimals_1:
         do:
-          io.cloudslang.energy_project.tools.round_to_3_decimals:
+          smax_ssx.samples.get_energy_prices.round_to_3_decimals:
             - input: '${result_string}'
         publish:
           - output
@@ -54,6 +54,9 @@ extensions:
       list_iterator:
         x: 80
         'y': 80
+      add_element:
+        x: 80
+        'y': 360
       do_nothing:
         x: 280
         'y': 80
@@ -61,10 +64,7 @@ extensions:
           00fe20ff-56b3-ec19-7f10-17402c989450:
             targetId: a7601524-c572-ffe6-45a2-83e9e6534e53
             port: SUCCESS
-      add_element:
-        x: 80
-        'y': 360
-      round_to_3_decimals:
+      round_to_3_decimals_1:
         x: 280
         'y': 360
     results:
